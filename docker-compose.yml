@@ -1,0 +1,66 @@
+# ============================================================
+# PRIMARY SETUP: Slim API-only service
+# Run with: docker compose up --build
+# ============================================================
+services:
+  api:
+    build:
+      context: .
+      target: api
+    container_name: search-engine-api
+    env_file: .env
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+
+# ============================================================
+# OPTIONAL REFERENCE: Multi-target setup (API + Playwright Crawler)
+# To use: uncomment the multi-target section in Dockerfile too.
+#   Start API only:  docker compose up --build
+#   Run one-off crawl: docker compose --profile crawler run --rm crawler
+# ============================================================
+# services:
+#   api:
+#     build:
+#       context: .
+#       target: api
+#     container_name: search-engine-api
+#     env_file: .env
+#     ports:
+#       - "8000:8000"
+#     healthcheck:
+#       test:
+#         [
+#           "CMD",
+#           "python",
+#           "-c",
+#           "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+#         ]
+#       interval: 30s
+#       timeout: 5s
+#       retries: 3
+#       start_period: 10s
+#     restart: unless-stopped
+#
+#   crawler:
+#     build:
+#       context: .
+#       target: crawler
+#     container_name: search-engine-crawler
+#     env_file: .env
+#     profiles:
+#       - crawler
+#     command: ["uv", "run", "--no-sync", "python", "scripts/run_crawl.py"]
